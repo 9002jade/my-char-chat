@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Character Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f1117; color: #e6edf3;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex; height: 100vh; height: 100dvh; overflow: hidden;
+    }
+
+    .sidebar {
+      width: 350px; min-width: 350px; background: #161b22;
+      border-right: 1px solid #30363d; padding: 16px;
+      display: flex; flex-direction: column; gap: 11px;
+      overflow-y: auto; z-index: 50;
+    }
+    .sidebar-header {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sidebar h2 { font-size: 16px; color: #58a6ff; }
+    .mobile-close { display: none; }
+
+    .api-box {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .api-row { display: flex; gap: 6px; }
+    .api-hint { font-size: 11px; color: #8b949e; line-height: 1.4; }
+    .api-status { font-size: 11px; font-weight: 600; }
+    .api-status.ok { color: #3fb950; }
+    .api-status.warn { color: #d29922; }
+
+    .char-bar { display: flex; gap: 6px; }
+    .char-bar select {
+      flex: 1; background: #0d1117; color: #e6edf3;
+      border: 1px solid #30363d; border-radius: 6px; padding: 8px; font-size: 13px;
+    }
+
+    .btn {
+      background: #21262d; color: #e6edf3; border: 1px solid #30363d;
+      padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #30363d; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+    .btn-primary:hover { background: #388bfd; }
+    .btn-accent { background: #8957e5; border-color: #8957e5; color: #fff; }
+    .btn-accent:hover { background: #a371f7; }
+    .btn-lore { background: #1f3a5f; border-color: #388bfd; color: #79c0ff; width: 100%; }
+    .btn-lore:hover { background: #264875; }
+    .btn-danger { color: #f85149; }
+
+    .sidebar label {
+      font-size: 12px; color: #8b949e;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+    }
+    .sidebar textarea, .sidebar input[type="text"], .sidebar input[type="password"] {
+      width: 100%; background: #0d1117; color: #e6edf3;
+      border: 1px solid #30363d; border-radius: 6px; padding: 8px;
+      font-size: 13px; resize: vertical; outline: none;
+    }
+    .sidebar textarea:focus, .sidebar input:focus { border-color: #58a6ff; }
+    .btn-row { display: flex; gap: 6px; }
+    .btn-row .btn { flex: 1; }
+
+    .divider { border: none; border-top: 1px solid #30363d; margin: 2px 0; }
+
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.6); z-index: 40;
+    }
+
+    .chat-container { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 18px; background: #161b22; border-bottom: 1px solid #30363d;
+      min-height: 48px;
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-btn { display: none; }
+    .top-title {
+      font-size: 15px; font-weight: 700; color: #e6edf3;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .top-status {
+      font-size: 11px; color: #8b949e; text-align: right;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .top-status.highlight { color: #79c0ff; }
+
+    .messages {
+      flex: 1; overflow-y: auto; padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .msg-wrap { display: flex; flex-direction: column; width: 100%; gap: 6px; }
+    .msg-wrap.user { align-items: flex-end; }
+    .msg-wrap.assistant { align-items: flex-start; }
+    .msg-blocks {
+      display: flex; flex-direction: column; width: 100%; gap: 6px;
+    }
+    .msg-wrap.user .msg-blocks { align-items: flex-end; }
+    .msg-wrap.assistant .msg-blocks { align-items: flex-start; }
+
+    .narration {
+      color: #8b949e; font-size: 14px; line-height: 1.65; font-style: italic;
+      padding: 4px 10px; border-left: 2px solid #30363d;
+      max-width: 84%; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-wrap.user .narration {
+      border-left: none; border-right: 2px solid #30363d; text-align: right;
+    }
+
+    .bubble-group { display: flex; flex-direction: column; max-width: 76%; }
+    .msg-wrap.user .bubble-group { align-items: flex-end; }
+    .msg-wrap.assistant .bubble-group { align-items: flex-start; }
+
+    .char-name {
+      font-size: 12px; font-weight: 600; color: #adbac7;
+      margin-bottom: 4px; margin-left: 4px;
+    }
+    .msg {
+      padding: 11px 15px; border-radius: 14px; line-height: 1.6; font-size: 15px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-wrap.user .msg {
+      background: #1f6feb; color: #fff; border-top-right-radius: 4px;
+    }
+    .msg-wrap.assistant .msg {
+      background: #21262d; border: 1px solid #30363d; border-top-left-radius: 4px;
+    }
+
+    .msg-actions {
+      display: flex; gap: 6px; margin-top: 2px; opacity: 0.55; transition: opacity 0.15s;
+    }
+    .msg-wrap:hover .msg-actions { opacity: 1; }
+    .msg-actions button {
+      background: transparent; color: #8b949e; border: none;
+      font-size: 11px; cursor: pointer; padding: 2px 4px;
+    }
+    .msg-actions button:hover { color: #e6edf3; text-decoration: underline; }
+
+    .edit-box {
+      width: min(480px, 86vw); max-width: 100%; background: #0d1117; color: #e6edf3;
+      border: 1px solid #58a6ff; border-radius: 8px; padding: 10px;
+      font-size: 14px; line-height: 1.5; resize: vertical;
+    }
+
+    .input-area {
+      padding: 12px 16px; background: #161b22; border-top: 1px solid #30363d;
+      display: flex; gap: 8px;
+    }
+    .input-area textarea {
+      flex: 1; background: #0d1117; color: #e6edf3;
+      border: 1px solid #30363d; border-radius: 10px; padding: 11px;
+      font-size: 15px; resize: none; height: 50px; outline: none;
+    }
+    .input-area textarea:focus { border-color: #58a6ff; }
+    .send-btn {
+      background: #238636; color: white; border: none; border-radius: 10px;
+      padding: 0 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .send-btn:hover { background: #2ea043; }
+    .send-btn:disabled { background: #30363d; cursor: not-allowed; }
+
+    /* 로어북 모달 */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.72); z-index: 100;
+      justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 680px; max-width: 100%; max-height: 88vh;
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px; border-bottom: 1px solid #30363d;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header h3 { font-size: 15px; color: #79c0ff; }
+    .modal-body {
+      padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    .lore-form {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .lore-form label { font-size: 12px; color: #8b949e; display: block; margin-bottom: 4px; }
+    .lore-form input[type="text"], .lore-form textarea {
+      width: 100%; background: #161b22; color: #e6edf3;
+      border: 1px solid #30363d; border-radius: 6px; padding: 8px; font-size: 13px; outline: none;
+    }
+    .lore-form input[type="text"]:focus, .lore-form textarea:focus { border-color: #58a6ff; }
+    .lore-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #c9d1d9; cursor: pointer; }
+    .lore-list { display: flex; flex-direction: column; gap: 10px; }
+    .lore-item {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .lore-item.disabled { opacity: 0.5; }
+    .lore-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .lore-kw-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .badge-global { background: #3b2e5a; color: #d2a8ff; }
+    .badge-char { background: #1f3a5f; color: #79c0ff; }
+    .lore-kw { font-size: 13px; font-weight: 600; color: #e6edf3; }
+    .lore-content { font-size: 13px; color: #adbac7; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .lore-empty { text-align: center; color: #8b949e; font-size: 13px; padding: 18px 0; }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0;
+        width: min(330px, 88vw); min-width: 0;
+        transform: translateX(-100%); transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .mobile-close { display: inline-block; }
+      .menu-btn { display: inline-block; }
+      .messages { padding: 16px 14px; }
+      .bubble-group { max-width: 86%; }
+      .narration { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>캐릭터 관리</h2>
+      <button class="btn mobile-close" onclick="toggleSidebar(false)">닫기</button>
+    </div>
+
+    <div class="api-box">
+      <label style="margin:0;">
+        <span>OpenRouter API 키</span>
+        <span class="api-status warn" id="apiStatus">미설정</span>
+      </label>
+      <div class="api-row">
+        <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
+        <button class="btn" onclick="toggleKeyVisibility()">보기</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">저장</button>
+      </div>
+      <div class="api-hint">키는 현재 기기 브라우저에만 저장되며 JSON 백업에 포함되지 않습니다.</div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="char-bar">
+      <select id="charSelect" onchange="selectCharacter()"></select>
+      <button class="btn btn-primary" onclick="newCharacter()">+ 추가</button>
+      <button class="btn btn-danger" onclick="deleteCharacter()">삭제</button>
+    </div>
+
+    <div>
+      <label>캐릭터 이름</label>
+      <input type="text" id="charName" />
+    </div>
+    <div>
+      <label>시스템 프롬프트 (성격, 말투, 규칙)</label>
+      <textarea id="systemPrompt" rows="5"></textarea>
+    </div>
+    <div>
+      <label>유저 프로필 (내 페르소나 / 설정)</label>
+      <textarea id="userPersona" rows="3" placeholder="예: 고등학교 2학년 남학생, 야구부 투수..."></textarea>
+    </div>
+    <div>
+      <label>
+        <span>장기기억 (25턴마다 자동 백업)</span>
+        <button class="btn btn-accent" id="backupBtn" style="padding:3px 8px; font-size:11px;" onclick="manualBackup()">지금 백업</button>
+      </label>
+      <textarea id="longTermMemory" rows="4" placeholder="25턴마다 자동 요약되어 저장됩니다. 직접 수정도 가능합니다."></textarea>
+    </div>
+    <div>
+      <label>첫인사 (대화 초기화 시 출력)</label>
+      <textarea id="firstMessage" rows="2"></textarea>
+    </div>
+    <div>
+      <label><span>창의성 (Temperature: <span id="tempVal">0.7</span>)</span></label>
+      <input type="range" id="temperature" min="0.1" max="1.5" step="0.1" value="0.7" style="width:100%;" />
+    </div>
+
+    <button class="btn btn-lore" id="loreBtn" onclick="openLoreModal()">로어북 관리 (0/0)</button>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveCharacter()">설정 저장</button>
+      <button class="btn btn-danger" onclick="resetChat()">대화 초기화</button>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="btn-row">
+      <button class="btn" onclick="exportData()">JSON 내보내기</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">JSON 불러오기</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importData(event)" />
+  </aside>
+
+  <main class="chat-container">
+    <header class="top-bar">
+      <div class="top-left">
+        <button class="btn menu-btn" onclick="toggleSidebar(true)">설정</button>
+        <div class="top-title" id="topCharName">캐릭터</div>
+      </div>
+      <div class="top-status" id="topStatus">준비 완료</div>
+    </header>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <textarea id="userInput" placeholder="메시지 입력... (*행동*으로 나레이션 표시 / Enter 전송)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">전송</button>
+    </div>
+  </main>
+
+  <!-- 로어북 모달 -->
+  <div class="modal-backdrop" id="loreModal" onclick="if(event.target===this) closeLoreModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>로어북 (키워드 설정 자동 주입)</h3>
+        <button class="btn" onclick="closeLoreModal()">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="lore-form">
+          <div>
+            <label>감지 키워드 (쉼표 , 로 여러 개 구분)</label>
+            <input type="text" id="loreKeywords" placeholder="예: 옥상, 기밀, 아지트" />
+          </div>
+          <div>
+            <label>키워드 등장 시 주입할 설정 내용</label>
+            <textarea id="loreContent" rows="3" placeholder="예: 학교 구관 옥상은 열쇠가 고장 나 있어 두 사람만 아는 비밀 공간이다."></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label class="lore-check" style="margin:0;">
+              <input type="checkbox" id="loreGlobal" />
+              전역 적용 (모든 캐릭터 공통)
+            </label>
+            <div style="display:flex; gap:6px;">
+              <button class="btn" id="loreCancelBtn" style="display:none;" onclick="resetLoreForm()">취소</button>
+              <button class="btn btn-primary" id="loreSaveBtn" onclick="saveLore()">로어북 추가</button>
+            </div>
+          </div>
+        </div>
+        <div class="lore-list" id="loreList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+    const FALLBACK_MODELS = [
+      "google/gemma-4-31b-it:free",
+      "z-ai/glm-5.3:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+    ];
+    const STORAGE_KEY = "my_char_chat_state_v1";
+    const API_KEY_STORAGE = "my_char_chat_openrouter_key";
+    const SUMMARY_THRESHOLD = 50;
+    const KEEP_RECENT_MESSAGES = 10;
+    const LOREBOOK_SCAN_COUNT = 6;
+
+    let state = null;
+    let currentCharId = null;
+    let isStreaming = false;
+    let editingLoreId = null;
+    const backingUpChars = new Set();
+
+    const charSelect = document.getElementById("charSelect");
+    const messagesDiv = document.getElementById("messages");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const tempSlider = document.getElementById("temperature");
+    const tempVal = document.getElementById("tempVal");
+    const topCharName = document.getElementById("topCharName");
+    const topStatus = document.getElementById("topStatus");
+
+    tempSlider.addEventListener("input", () => {
+      tempVal.textContent = tempSlider.value;
+      state.temperature = parseFloat(tempSlider.value);
+      saveState();
+    });
+
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(false);
+      }
+    });
+
+    function toggleSidebar(open) {
+      document.getElementById("sidebar").classList.toggle("open", open);
+      document.getElementById("sidebarBackdrop").classList.toggle("open", open);
+    }
+
+    function setStatus(text, highlight = false) {
+      topStatus.textContent = text;
+      topStatus.classList.toggle("highlight", highlight);
+    }
+
+    // --- API 키 관리 ---
+    function getApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    }
+
+    function syncApiKeyUI() {
+      const key = getApiKey();
+      const input = document.getElementById("apiKeyInput");
+      const status = document.getElementById("apiStatus");
+      input.value = key;
+      if (key) {
+        status.textContent = "저장됨";
+        status.className = "api-status ok";
+      } else {
+        status.textContent = "미설정";
+        status.className = "api-status warn";
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      if (val) {
+        localStorage.setItem(API_KEY_STORAGE, val);
+      } else {
+        localStorage.removeItem(API_KEY_STORAGE);
+      }
+      syncApiKeyUI();
+      alert(val ? "API 키가 이 브라우저에 저장되었습니다." : "저장된 API 키를 삭제했습니다.");
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById("apiKeyInput");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    // --- 로컬 저장소 ---
+    function createDefaultState() {
+      const defaultPrompt =
+        "너는 까칠하지만 은근히 챙겨주는 소꿉친구야. 한국어 반말로 자연스럽게 대화해.\n\n" +
+        "#MUST FOLLOW\n" +
+        "- 유저의 대사, 행동, 감정을 절대 대신 서술하지 마.\n" +
+        "- 오직 너(캐릭터)의 시점과 대사, 행동만 출력해.";
+      const defaultFirst = "*팔짱을 낀 채 문 앞에 기대서서 너를 쳐다본다*\n\n야, 왜 이렇게 늦었어? 한참 기다렸잖아.";
+      return {
+        nextCharId: 2,
+        nextMsgId: 2,
+        nextLoreId: 1,
+        temperature: 0.7,
+        characters: [{
+          id: 1,
+          name: "소꿉친구",
+          system_prompt: defaultPrompt,
+          first_message: defaultFirst,
+          user_persona: "",
+          long_term_memory: "",
+          last_summarized_msg_id: 0
+        }],
+        messages: [{
+          id: 1,
+          character_id: 1,
+          role: "assistant",
+          content: defaultFirst
+        }],
+        lorebooks: []
+      };
+    }
+
+    function normalizeCounters(s) {
+      s.nextCharId = Math.max(s.nextCharId || 1, ...s.characters.map(c => Number(c.id) + 1), 1);
+      s.nextMsgId = Math.max(s.nextMsgId || 1, ...s.messages.map(m => Number(m.id) + 1), 1);
+      s.nextLoreId = Math.max(s.nextLoreId || 1, ...s.lorebooks.map(l => Number(l.id) + 1), 1);
+      if (typeof s.temperature !== "number" || Number.isNaN(s.temperature)) s.temperature = 0.7;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.characters) || parsed.characters.length === 0) {
+          return createDefaultState();
+        }
+        if (!Array.isArray(parsed.messages)) parsed.messages = [];
+        if (!Array.isArray(parsed.lorebooks)) parsed.lorebooks = [];
+        normalizeCounters(parsed);
+        return parsed;
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        alert("브라우저 저장 공간이 부족합니다. JSON 내보내기로 백업한 뒤 오래된 대화를 정리해 주세요.");
+      }
+    }
+
+    function getCurrentChar() {
+      return state.characters.find(c => c.id === currentCharId) || state.characters[0];
+    }
+
+    function getCharMessages(charId) {
+      return state.messages.filter(m => m.character_id === charId);
+    }
+
+    function getCharLorebooks(charId) {
+      return state.lorebooks
+        .filter(l => l.character_id === null || l.character_id === charId)
+        .sort((a, b) => (a.character_id !== null) - (b.character_id !== null) || a.id - b.id);
+    }
+
+    function updateCounterStatus() {
+      const c = getCurrentChar();
+      if (!c) return;
+      const lastSumId = c.last_summarized_msg_id || 0;
+      const unsummarizedCount = getCharMessages(c.id).filter(m => m.id > lastSumId).length;
+      setStatus(`미요약 ${unsummarizedCount}/${SUMMARY_THRESHOLD}`, false);
+    }
+
+    // --- UI 갱신 ---
+    function loadCharacters(selectId = null) {
+      charSelect.innerHTML = "";
+      state.characters.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        charSelect.appendChild(opt);
+      });
+      currentCharId = (selectId && state.characters.some(c => c.id === selectId))
+        ? selectId
+        : state.characters[0].id;
+      charSelect.value = currentCharId;
+      tempSlider.value = state.temperature;
+      tempVal.textContent = state.temperature;
+      fillSidebar();
+      renderMessages();
+      updateLoreButton();
+      updateCounterStatus();
+    }
+
+    function fillSidebar() {
+      const c = getCurrentChar();
+      if (!c) return;
+      topCharName.textContent = c.name;
+      document.getElementById("charName").value = c.name;
+      document.getElementById("systemPrompt").value = c.system_prompt || "";
+      document.getElementById("userPersona").value = c.user_persona || "";
+      document.getElementById("longTermMemory").value = c.long_term_memory || "";
+      document.getElementById("firstMessage").value = c.first_message || "";
+    }
+
+    function selectCharacter() {
+      currentCharId = parseInt(charSelect.value, 10);
+      fillSidebar();
+      renderMessages();
+      updateLoreButton();
+      updateCounterStatus();
+      if (window.innerWidth <= 768) toggleSidebar(false);
+    }
+
+    function newCharacter() {
+      const name = prompt("새 캐릭터 이름을 입력하세요:");
+      if (!name || !name.trim()) return;
+      const id = state.nextCharId++;
+      state.characters.push({
+        id,
+        name: name.trim(),
+        system_prompt: `너는 ${name.trim()}이야. 한국어로 자연스럽게 대화해.\n\n#MUST FOLLOW\n- 유저의 대사나 행동을 대신 서술하지 마.`,
+        first_message: "",
+        user_persona: "",
+        long_term_memory: "",
+        last_summarized_msg_id: 0
+      });
+      saveState();
+      loadCharacters(id);
+    }
+
+    function saveCharacter() {
+      const c = getCurrentChar();
+      if (!c) return;
+      c.name = document.getElementById("charName").value.trim() || c.name;
+      c.system_prompt = document.getElementById("systemPrompt").value;
+      c.user_persona = document.getElementById("userPersona").value;
+      c.long_term_memory = document.getElementById("longTermMemory").value;
+      c.first_message = document.getElementById("firstMessage").value;
+      saveState();
+      loadCharacters(c.id);
+      alert("설정이 저장되었습니다.");
+    }
+
+    function deleteCharacter() {
+      if (state.characters.length <= 1) {
+        alert("최소 1명의 캐릭터는 남아있어야 합니다.");
+        return;
+      }
+      if (!confirm("이 캐릭터와 모든 대화 기록, 전용 로어북을 삭제할까요?")) return;
+      state.characters = state.characters.filter(c => c.id !== currentCharId);
+      state.messages = state.messages.filter(m => m.character_id !== currentCharId);
+      state.lorebooks = state.lorebooks.filter(l => l.character_id !== currentCharId);
+      saveState();
+      loadCharacters();
+    }
+
+    function resetChat() {
+      if (!confirm("대화와 장기기억을 모두 초기화할까요? (로어북은 유지됩니다)")) return;
+      const c = getCurrentChar();
+      state.messages = state.messages.filter(m => m.character_id !== c.id);
+      c.long_term_memory = "";
+      c.last_summarized_msg_id = 0;
+      if ((c.first_message || "").trim()) {
+        state.messages.push({
+          id: state.nextMsgId++,
+          character_id: c.id,
+          role: "assistant",
+          content: c.first_message.trim()
+        });
+      }
+      saveState();
+      loadCharacters(c.id);
+    }
+
+    // --- 나레이션 / 대사 파싱 ---
+    function parseBlocks(text) {
+      const blocks = [];
+      const regex = /(\*\*[\s\S]*?\*\*|\*[^*\n]+\*)/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          const dlg = text.slice(lastIndex, match.index).trim();
+          if (dlg) blocks.push({ type: "dialogue", text: dlg });
+        }
+        const raw = match[0];
+        const clean = (raw.startsWith("**") ? raw.slice(2, -2) : raw.slice(1, -1)).trim();
+        if (clean) blocks.push({ type: "narration", text: clean });
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        const rest = text.slice(lastIndex).trim();
+        if (rest) {
+          if (rest.startsWith("**")) {
+            const clean = rest.slice(2).trim();
+            if (clean) blocks.push({ type: "narration", text: clean });
+          } else if (rest.startsWith("*")) {
+            const clean = rest.slice(1).trim();
+            if (clean) blocks.push({ type: "narration", text: clean });
+          } else {
+            blocks.push({ type: "dialogue", text: rest });
+          }
+        }
+      }
+      return blocks;
+    }
+
+    function fillMessageContent(contentArea, role, text) {
+      contentArea.innerHTML = "";
+      const blocks = parseBlocks(text);
+      const charName = getCurrentChar()?.name || "캐릭터";
+
+      blocks.forEach(block => {
+        if (block.type === "narration") {
+          const nar = document.createElement("div");
+          nar.className = "narration";
+          nar.textContent = block.text;
+          contentArea.appendChild(nar);
+        } else {
+          const group = document.createElement("div");
+          group.className = "bubble-group";
+
+          if (role === "assistant") {
+            const nameTag = document.createElement("div");
+            nameTag.className = "char-name";
+            nameTag.textContent = charName;
+            group.appendChild(nameTag);
+          }
+
+          const bubble = document.createElement("div");
+          bubble.className = "msg";
+          bubble.textContent = block.text;
+          group.appendChild(bubble);
+          contentArea.appendChild(group);
+        }
+      });
+    }
+
+    function renderMessages() {
+      const msgs = getCharMessages(currentCharId);
+      messagesDiv.innerHTML = "";
+      msgs.forEach((m, idx) => {
+        const isLastAssistant = (idx === msgs.length - 1 && m.role === "assistant");
+        appendMessageNode(m.id, m.role, m.content, isLastAssistant);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function appendMessageNode(id, role, content, isLastAssistant = false) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${role}`;
+
+      const contentArea = document.createElement("div");
+      contentArea.className = "msg-blocks";
+      fillMessageContent(contentArea, role, content);
+      wrap.appendChild(contentArea);
+
+      if (id !== null) {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        if (isLastAssistant) {
+          const rerollBtn = document.createElement("button");
+          rerollBtn.textContent = "↻ 리롤";
+          rerollBtn.onclick = () => sendMessage(true);
+          actions.appendChild(rerollBtn);
+        }
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "수정";
+        editBtn.onclick = () => startEdit(wrap, id, content);
+        actions.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "삭제";
+        delBtn.onclick = () => {
+          state.messages = state.messages.filter(m => m.id !== id);
+          saveState();
+          renderMessages();
+          updateCounterStatus();
+        };
+        actions.appendChild(delBtn);
+
+        wrap.appendChild(actions);
+      }
+
+      messagesDiv.appendChild(wrap);
+      return contentArea;
+    }
+
+    function startEdit(wrap, id, oldContent) {
+      const ta = document.createElement("textarea");
+      ta.className = "edit-box";
+      ta.rows = Math.max(3, oldContent.split("\n").length + 1);
+      ta.value = oldContent;
+
+      const btnRow = document.createElement("div");
+      btnRow.style.marginTop = "6px";
+      btnRow.style.display = "flex";
+      btnRow.style.gap = "6px";
+
+      const saveBtn = document.createElement("button");
+      saveBtn.className = "btn btn-primary";
+      saveBtn.textContent = "저장";
+      saveBtn.onclick = () => {
+        const target = state.messages.find(m => m.id === id);
+        if (target) target.content = ta.value;
+        saveState();
+        renderMessages();
+      };
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.className = "btn";
+      cancelBtn.textContent = "취소";
+      cancelBtn.onclick = () => renderMessages();
+
+      btnRow.appendChild(saveBtn);
+      btnRow.appendChild(cancelBtn);
+
+      wrap.innerHTML = "";
+      wrap.appendChild(ta);
+      wrap.appendChild(btnRow);
+      ta.focus();
+    }
+
+    // --- 로어북 ---
+    function updateLoreButton() {
+      const list = getCharLorebooks(currentCharId);
+      const activeCount = list.filter(l => l.enabled).length;
+      document.getElementById("loreBtn").textContent = `로어북 관리 (${activeCount}/${list.length})`;
+    }
+
+    function openLoreModal() {
+      resetLoreForm();
+      renderLoreList();
+      document.getElementById("loreModal").classList.add("open");
+    }
+
+    function closeLoreModal() {
+      document.getElementById("loreModal").classList.remove("open");
+    }
+
+    function resetLoreForm() {
+      editingLoreId = null;
+      document.getElementById("loreKeywords").value = "";
+      document.getElementById("loreContent").value = "";
+      document.getElementById("loreGlobal").checked = false;
+      document.getElementById("loreSaveBtn").textContent = "로어북 추가";
+      document.getElementById("loreCancelBtn").style.display = "none";
+    }
+
+    function renderLoreList() {
+      const listEl = document.getElementById("loreList");
+      const items = getCharLorebooks(currentCharId);
+      listEl.innerHTML = "";
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "lore-empty";
+        empty.textContent = "등록된 로어북이 없습니다. 위에서 키워드와 설정을 추가해 보세요.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach(lore => {
+        const item = document.createElement("div");
+        item.className = `lore-item${lore.enabled ? "" : " disabled"}`;
+
+        const top = document.createElement("div");
+        top.className = "lore-item-top";
+
+        const kwWrap = document.createElement("div");
+        kwWrap.className = "lore-kw-wrap";
+
+        const toggle = document.createElement("input");
+        toggle.type = "checkbox";
+        toggle.checked = Boolean(lore.enabled);
+        toggle.style.cursor = "pointer";
+        toggle.onchange = () => {
+          lore.enabled = toggle.checked;
+          saveState();
+          updateLoreButton();
+          renderLoreList();
+        };
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${lore.character_id === null ? "badge-global" : "badge-char"}`;
+        badge.textContent = lore.character_id === null ? "전역" : "전용";
+
+        const kw = document.createElement("span");
+        kw.className = "lore-kw";
+        kw.textContent = lore.keywords;
+
+        kwWrap.appendChild(toggle);
+        kwWrap.appendChild(badge);
+        kwWrap.appendChild(kw);
+
+        const btnWrap = document.createElement("div");
+        btnWrap.style.display = "flex";
+        btnWrap.style.gap = "6px";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn";
+        editBtn.style.padding = "4px 8px";
+        editBtn.textContent = "수정";
+        editBtn.onclick = () => {
+          editingLoreId = lore.id;
+          document.getElementById("loreKeywords").value = lore.keywords;
+          document.getElementById("loreContent").value = lore.content;
+          document.getElementById("loreGlobal").checked = (lore.character_id === null);
+          document.getElementById("loreSaveBtn").textContent = "수정 저장";
+          document.getElementById("loreCancelBtn").style.display = "inline-block";
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger";
+        delBtn.style.padding = "4px 8px";
+        delBtn.textContent = "삭제";
+        delBtn.onclick = () => {
+          if (!confirm("이 로어북 항목을 삭제할까요?")) return;
+          state.lorebooks = state.lorebooks.filter(l => l.id !== lore.id);
+          if (editingLoreId === lore.id) resetLoreForm();
+          saveState();
+          updateLoreButton();
+          renderLoreList();
+        };
+
+        btnWrap.appendChild(editBtn);
+        btnWrap.appendChild(delBtn);
+        top.appendChild(kwWrap);
+        top.appendChild(btnWrap);
+
+        const content = document.createElement("div");
+        content.className = "lore-content";
+        content.textContent = lore.content;
+
+        item.appendChild(top);
+        item.appendChild(content);
+        listEl.appendChild(item);
+      });
+    }
+
+    function saveLore() {
+      const keywords = document.getElementById("loreKeywords").value.trim();
+      const content = document.getElementById("loreContent").value.trim();
+      const isGlobal = document.getElementById("loreGlobal").checked;
+      if (!keywords || !content) {
+        alert("감지 키워드와 설정 내용을 모두 입력하세요.");
+        return;
+      }
+
+      if (editingLoreId !== null) {
+        const target = state.lorebooks.find(l => l.id === editingLoreId);
+        if (target) {
+          target.character_id = isGlobal ? null : currentCharId;
+          target.keywords = keywords;
+          target.content = content;
+        }
+      } else {
+        state.lorebooks.push({
+          id: state.nextLoreId++,
+          character_id: isGlobal ? null : currentCharId,
+          keywords,
+          content,
+          enabled: true
+        });
+      }
+
+      saveState();
+      resetLoreForm();
+      updateLoreButton();
+      renderLoreList();
+    }
+
+    // --- 장기기억 백업 ---
+    async function runMemoryBackup(charId, force = false) {
+      const apiKey = getApiKey();
+      if (!apiKey || backingUpChars.has(charId)) return { status: "skip" };
+
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return { status: "error", detail: "캐릭터를 찾을 수 없습니다." };
+
+      const lastId = char.last_summarized_msg_id || 0;
+      const unsummarized = getCharMessages(charId).filter(m => m.id > lastId);
+
+      if (!force && unsummarized.length < SUMMARY_THRESHOLD) {
+        return { status: "skip" };
+      }
+
+      const keep = force ? 2 : KEEP_RECENT_MESSAGES;
+      if (unsummarized.length <= keep) {
+        return { status: "skip", detail: "백업할 새 대화가 충분하지 않습니다." };
+      }
+
+      backingUpChars.add(charId);
+      const targetMsgs = unsummarized.slice(0, unsummarized.length - keep);
+      const newLastId = targetMsgs[targetMsgs.length - 1].id;
+      const oldMemory = (char.long_term_memory || "").trim();
+      const dialogueText = targetMsgs
+        .map(m => `${m.role === "user" ? "유저" : char.name}: ${m.content}`)
+        .join("\n");
+
+      const summaryPrompt =
+        "너는 롤플레잉 대화의 장기기억을 관리하는 서기야.\n" +
+        "아래의 [기존 장기기억]과 [새로 진행된 대화]를 합쳐서, 앞으로의 대화에서 반드시 기억해야 할 핵심 정보만 한국어 불릿 포인트로 간결하게 통합 정리해.\n" +
+        "- 포함할 것: 주요 사건, 약속, 장소 변화, 인물의 감정/관계 변화, 새로 밝혀진 설정.\n" +
+        "- 제외할 것: 사소한 인사말, 중복되는 내용, 불필요한 미사여구.\n" +
+        "- 절대 영어를 섞지 말고 자연스러운 한국어로만 작성해.";
+      const userPayload = `[기존 장기기억]\n${oldMemory || "(없음)"}\n\n[새로 진행된 대화]\n${dialogueText}`;
+
+      try {
+        for (const modelName of FALLBACK_MODELS) {
+          try {
+            const res = await fetch(OPENROUTER_URL, {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${apiKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                model: modelName,
+                messages: [
+                  { role: "system", content: summaryPrompt },
+                  { role: "user", content: userPayload }
+                ],
+                temperature: 0.3,
+                top_p: 0.9,
+              })
+            });
+            if (res.status === 401 || res.status === 403) {
+              return { status: "error", detail: "API 키 인증에 실패했습니다." };
+            }
+            if (!res.ok) continue;
+            const data = await res.json();
+            const newMemory = data.choices?.[0]?.message?.content?.trim();
+            if (!newMemory) continue;
+
+            char.long_term_memory = newMemory;
+            char.last_summarized_msg_id = newLastId;
+            saveState();
+
+            if (currentCharId === charId) {
+              const memEl = document.getElementById("longTermMemory");
+              if (document.activeElement !== memEl) memEl.value = newMemory;
+              setStatus(`장기기억 백업 완료 (${targetMsgs.length}개 · ${modelName.split("/")[1]})`, true);
+            }
+            return { status: "ok", memory: newMemory, summarized_count: targetMsgs.length };
+          } catch {
+            continue;
+          }
+        }
+        return { status: "error", detail: "모든 무료 모델이 혼잡하여 백업에 실패했습니다." };
+      } finally {
+        backingUpChars.delete(charId);
+      }
+    }
+
+    async function manualBackup() {
+      if (!getApiKey()) {
+        alert("먼저 OpenRouter API 키를 입력하고 저장하세요.");
+        return;
+      }
+      const btn = document.getElementById("backupBtn");
+      btn.disabled = true;
+      btn.textContent = "백업 중...";
+      try {
+        const data = await runMemoryBackup(currentCharId, true);
+        if (data.status === "ok") {
+          document.getElementById("longTermMemory").value = data.memory;
+          alert(`${data.summarized_count}개의 메시지가 장기기억에 백업되었습니다.`);
+        } else {
+          alert(data.detail || "백업할 대화가 부족합니다.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "지금 백업";
+      }
+    }
+
+    // --- 채팅 전송 & 스트리밍 ---
+    async function sendMessage(isReroll = false) {
+      if (isStreaming) return;
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        alert("먼저 왼쪽 설정의 OpenRouter API 키를 입력하고 [저장]을 눌러주세요.");
+        if (window.innerWidth <= 768) toggleSidebar(true);
+        document.getElementById("apiKeyInput").focus();
+        return;
+      }
+
+      const text = userInput.value.trim();
+      if (!isReroll && !text) return;
+
+      const char = getCurrentChar();
+      const charId = char.id;
+      const allCharMsgs = getCharMessages(charId);
+      let rerollTargetMsg = null;
+      let historyForRequest;
+
+      if (isReroll) {
+        const last = allCharMsgs[allCharMsgs.length - 1];
+        if (last && last.role === "assistant") {
+          rerollTargetMsg = last;
+          historyForRequest = allCharMsgs.slice(0, -1);
+        } else {
+          historyForRequest = allCharMsgs;
+        }
+      } else {
+        const userMsg = {
+          id: state.nextMsgId++,
+          character_id: charId,
+          role: "user",
+          content: text
+        };
+        state.messages.push(userMsg);
+        saveState();
+        userInput.value = "";
+        appendMessageNode(null, "user", text);
+        historyForRequest = allCharMsgs.concat([userMsg]);
+      }
+
+      const lastSumId = char.last_summarized_msg_id || 0;
+      const recentRows = historyForRequest.filter(m => m.id > lastSumId);
+
+      // 로어북 매칭
+      const scanText = recentRows.slice(-LOREBOOK_SCAN_COUNT).map(r => r.content).join("\n").toLowerCase();
+      const matchedLore = [];
+      const matchedKeywords = [];
+      getCharLorebooks(charId).filter(l => l.enabled).forEach(lore => {
+        const kws = lore.keywords.split(",").map(k => k.trim()).filter(Boolean);
+        const hits = kws.filter(k => scanText.includes(k.toLowerCase()));
+        if (hits.length > 0) {
+          matchedLore.push(lore.content.trim());
+          matchedKeywords.push(...hits);
+        }
+      });
+
+      const systemParts = [(char.system_prompt || "").trim()];
+      if ((char.user_persona || "").trim()) {
+        systemParts.push(`[유저 프로필]\n${char.user_persona.trim()}`);
+      }
+      if (matchedLore.length > 0) {
+        systemParts.push(`[관련 세계관/설정 (로어북)]\n${matchedLore.map(x => `- ${x}`).join("\n")}`);
+      }
+      if ((char.long_term_memory || "").trim()) {
+        systemParts.push(`[장기기억 (이전 대화 요약)]\n${char.long_term_memory.trim()}`);
+      }
+      systemParts.push(
+        "[언어 규칙] 반드시 자연스러운 한국어만 사용하세요. 영어 단어나 알 수 없는 외계어, 깨진 문자를 절대 섞지 마세요.\n" +
+        "[출력 형식] 캐릭터의 행동, 표정, 상황 묘사(나레이션)는 반드시 *내용* 형식으로 감싸서 작성하고, 실제 대사는 * 없이 일반 텍스트로만 작성하세요."
+      );
+
+      const apiMessages = [
+        { role: "system", content: systemParts.join("\n\n") },
+        ...recentRows.map(r => ({ role: r.role, content: r.content }))
+      ];
+
+      isStreaming = true;
+      sendBtn.disabled = true;
+
+      if (isReroll && rerollTargetMsg && messagesDiv.lastElementChild) {
+        messagesDiv.removeChild(messagesDiv.lastElementChild);
+      }
+
+      const aiContentArea = appendMessageNode(null, "assistant", "");
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      const uniqueKws = [...new Set(matchedKeywords)];
+      const loreNotice = uniqueKws.length > 0 ? ` · 로어북: ${uniqueKws.join(", ")}` : "";
+      let fullReply = "";
+      let usedModel = "";
+      let authError = false;
+      let succeeded = false;
+
+      try {
+        for (const modelName of FALLBACK_MODELS) {
+          fullReply = "";
+          aiContentArea.innerHTML = "";
+          setStatus(`응답 대기 중... (${modelName.split("/")[1]})`, false);
+
+          try {
+            const res = await fetch(OPENROUTER_URL, {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${apiKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                model: modelName,
+                messages: apiMessages,
+                temperature: parseFloat(tempSlider.value),
+                top_p: 0.9,
+                stream: true,
+              }),
+            });
+
+            if (res.status === 401 || res.status === 403) {
+              authError = true;
+              break;
+            }
+            if (!res.ok || !res.body) continue;
+
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let buffer = "";
+            let streamDone = false;
+
+            const handleLine = (line) => {
+              const trimmed = line.trim();
+              if (!trimmed || trimmed.startsWith(":") || !trimmed.startsWith("data:")) return;
+              const dataStr = trimmed.slice(5).trim();
+              if (dataStr === "[DONE]") {
+                streamDone = true;
+                return;
+              }
+              let parsed;
+              try { parsed = JSON.parse(dataStr); } catch { return; }
+              if (parsed.error) throw new Error(parsed.error.message || "모델 오류");
+              const delta = parsed.choices?.[0]?.delta?.content;
+              if (delta) {
+                fullReply += delta;
+                fillMessageContent(aiContentArea, "assistant", fullReply);
+                messagesDiv
