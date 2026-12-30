@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Character Chat</title>
   <style>
+    :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #0f1117; color: #e6edf3;
@@ -12,15 +13,18 @@
       display: flex; height: 100vh; height: 100dvh; overflow: hidden;
     }
 
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
     .sidebar {
       width: 350px; min-width: 350px; background: #161b22;
       border-right: 1px solid #30363d; padding: 16px;
       display: flex; flex-direction: column; gap: 11px;
       overflow-y: auto; z-index: 50;
     }
-    .sidebar-header {
-      display: flex; justify-content: space-between; align-items: center;
-    }
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; }
     .sidebar h2 { font-size: 16px; color: #58a6ff; }
     .mobile-close { display: none; }
 
@@ -42,8 +46,8 @@
 
     .btn {
       background: #21262d; color: #e6edf3; border: 1px solid #30363d;
-      padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
-      white-space: nowrap;
+      padding: 7px 10px; border-radius: 6px; cursor: pointer;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
     }
     .btn:hover { background: #30363d; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -67,20 +71,16 @@
     .sidebar textarea:focus, .sidebar input:focus { border-color: #58a6ff; }
     .btn-row { display: flex; gap: 6px; }
     .btn-row .btn { flex: 1; }
-
     .divider { border: none; border-top: 1px solid #30363d; margin: 2px 0; }
 
     .sidebar-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.6); z-index: 40;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 40;
     }
 
     .chat-container { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
-
     .top-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 18px; background: #161b22; border-bottom: 1px solid #30363d;
-      min-height: 48px;
+      padding: 10px 18px; background: #161b22; border-bottom: 1px solid #30363d; min-height: 48px;
     }
     .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .menu-btn { display: none; }
@@ -101,9 +101,7 @@
     .msg-wrap { display: flex; flex-direction: column; width: 100%; gap: 6px; }
     .msg-wrap.user { align-items: flex-end; }
     .msg-wrap.assistant { align-items: flex-start; }
-    .msg-blocks {
-      display: flex; flex-direction: column; width: 100%; gap: 6px;
-    }
+    .msg-blocks { display: flex; flex-direction: column; width: 100%; gap: 6px; }
     .msg-wrap.user .msg-blocks { align-items: flex-end; }
     .msg-wrap.assistant .msg-blocks { align-items: flex-start; }
 
@@ -119,29 +117,18 @@
     .bubble-group { display: flex; flex-direction: column; max-width: 76%; }
     .msg-wrap.user .bubble-group { align-items: flex-end; }
     .msg-wrap.assistant .bubble-group { align-items: flex-start; }
-
-    .char-name {
-      font-size: 12px; font-weight: 600; color: #adbac7;
-      margin-bottom: 4px; margin-left: 4px;
-    }
+    .char-name { font-size: 12px; font-weight: 600; color: #adbac7; margin-bottom: 4px; margin-left: 4px; }
     .msg {
       padding: 11px 15px; border-radius: 14px; line-height: 1.6; font-size: 15px;
       white-space: pre-wrap; word-break: break-word;
     }
-    .msg-wrap.user .msg {
-      background: #1f6feb; color: #fff; border-top-right-radius: 4px;
-    }
-    .msg-wrap.assistant .msg {
-      background: #21262d; border: 1px solid #30363d; border-top-left-radius: 4px;
-    }
+    .msg-wrap.user .msg { background: #1f6feb; color: #fff; border-top-right-radius: 4px; }
+    .msg-wrap.assistant .msg { background: #21262d; border: 1px solid #30363d; border-top-left-radius: 4px; }
 
-    .msg-actions {
-      display: flex; gap: 6px; margin-top: 2px; opacity: 0.55; transition: opacity 0.15s;
-    }
+    .msg-actions { display: flex; gap: 6px; margin-top: 2px; opacity: 0.55; transition: opacity 0.15s; }
     .msg-wrap:hover .msg-actions { opacity: 1; }
     .msg-actions button {
-      background: transparent; color: #8b949e; border: none;
-      font-size: 11px; cursor: pointer; padding: 2px 4px;
+      background: transparent; color: #8b949e; border: none; font-size: 11px; cursor: pointer; padding: 2px 4px;
     }
     .msg-actions button:hover { color: #e6edf3; text-decoration: underline; }
 
@@ -152,13 +139,12 @@
     }
 
     .input-area {
-      padding: 12px 16px; background: #161b22; border-top: 1px solid #30363d;
-      display: flex; gap: 8px;
+      padding: 12px 16px; background: #161b22; border-top: 1px solid #30363d; display: flex; gap: 8px;
     }
     .input-area textarea {
       flex: 1; background: #0d1117; color: #e6edf3;
-      border: 1px solid #30363d; border-radius: 10px; padding: 11px;
-      font-size: 15px; resize: none; height: 50px; outline: none;
+      border: 1px solid #30363d; border-radius: 10px; padding: 12px;
+      font-size: 14px; line-height: 1.45; resize: none; height: 50px; outline: none;
     }
     .input-area textarea:focus { border-color: #58a6ff; }
     .send-btn {
@@ -168,11 +154,9 @@
     .send-btn:hover { background: #2ea043; }
     .send-btn:disabled { background: #30363d; cursor: not-allowed; }
 
-    /* 로어북 모달 */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.72); z-index: 100;
-      justify-content: center; align-items: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 100; justify-content: center; align-items: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -185,9 +169,7 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .modal-header h3 { font-size: 15px; color: #79c0ff; }
-    .modal-body {
-      padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
-    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .lore-form {
       background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
@@ -201,8 +183,8 @@
     .lore-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #c9d1d9; cursor: pointer; }
     .lore-list { display: flex; flex-direction: column; gap: 10px; }
     .lore-item {
-      background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px;
-      display: flex; flex-direction: column; gap: 6px;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px;
     }
     .lore-item.disabled { opacity: 0.5; }
     .lore-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -314,12 +296,11 @@
     </header>
     <div class="messages" id="messages"></div>
     <div class="input-area">
-      <textarea id="userInput" placeholder="메시지 입력... (*행동*으로 나레이션 표시 / Enter 전송)"></textarea>
+      <textarea id="userInput" placeholder="메시지 입력 (*행동* 나레이션 / Enter 전송)"></textarea>
       <button class="send-btn" id="sendBtn" onclick="sendMessage()">전송</button>
     </div>
   </main>
 
-  <!-- 로어북 모달 -->
   <div class="modal-backdrop" id="loreModal" onclick="if(event.target===this) closeLoreModal()">
     <div class="modal">
       <div class="modal-header">
@@ -382,8 +363,10 @@
 
     tempSlider.addEventListener("input", () => {
       tempVal.textContent = tempSlider.value;
-      state.temperature = parseFloat(tempSlider.value);
-      saveState();
+      if (state) {
+        state.temperature = parseFloat(tempSlider.value);
+        saveState();
+      }
     });
 
     userInput.addEventListener("keydown", (e) => {
@@ -403,9 +386,8 @@
       topStatus.classList.toggle("highlight", highlight);
     }
 
-    // --- API 키 관리 ---
     function getApiKey() {
-      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      try { return (localStorage.getItem(API_KEY_STORAGE) || "").trim(); } catch { return ""; }
     }
 
     function syncApiKeyUI() {
@@ -413,24 +395,20 @@
       const input = document.getElementById("apiKeyInput");
       const status = document.getElementById("apiStatus");
       input.value = key;
-      if (key) {
-        status.textContent = "저장됨";
-        status.className = "api-status ok";
-      } else {
-        status.textContent = "미설정";
-        status.className = "api-status warn";
-      }
+      status.textContent = key ? "저장됨" : "미설정";
+      status.className = key ? "api-status ok" : "api-status warn";
     }
 
     function saveApiKey() {
       const val = document.getElementById("apiKeyInput").value.trim();
-      if (val) {
-        localStorage.setItem(API_KEY_STORAGE, val);
-      } else {
-        localStorage.removeItem(API_KEY_STORAGE);
+      try {
+        if (val) localStorage.setItem(API_KEY_STORAGE, val);
+        else localStorage.removeItem(API_KEY_STORAGE);
+        syncApiKeyUI();
+        alert(val ? "API 키가 이 브라우저에 저장되었습니다." : "저장된 API 키를 삭제했습니다.");
+      } catch {
+        alert("브라우저 저장소가 차단되어 키를 저장할 수 없습니다. 사이트 데이터 허용 설정을 확인하세요.");
       }
-      syncApiKeyUI();
-      alert(val ? "API 키가 이 브라우저에 저장되었습니다." : "저장된 API 키를 삭제했습니다.");
     }
 
     function toggleKeyVisibility() {
@@ -438,7 +416,6 @@
       input.type = input.type === "password" ? "text" : "password";
     }
 
-    // --- 로컬 저장소 ---
     function createDefaultState() {
       const defaultPrompt =
         "너는 까칠하지만 은근히 챙겨주는 소꿉친구야. 한국어 반말로 자연스럽게 대화해.\n\n" +
@@ -447,33 +424,22 @@
         "- 오직 너(캐릭터)의 시점과 대사, 행동만 출력해.";
       const defaultFirst = "*팔짱을 낀 채 문 앞에 기대서서 너를 쳐다본다*\n\n야, 왜 이렇게 늦었어? 한참 기다렸잖아.";
       return {
-        nextCharId: 2,
-        nextMsgId: 2,
-        nextLoreId: 1,
-        temperature: 0.7,
+        nextCharId: 2, nextMsgId: 2, nextLoreId: 1, temperature: 0.7,
         characters: [{
-          id: 1,
-          name: "소꿉친구",
-          system_prompt: defaultPrompt,
-          first_message: defaultFirst,
-          user_persona: "",
-          long_term_memory: "",
-          last_summarized_msg_id: 0
+          id: 1, name: "소꿉친구", system_prompt: defaultPrompt,
+          first_message: defaultFirst, user_persona: "",
+          long_term_memory: "", last_summarized_msg_id: 0
         }],
-        messages: [{
-          id: 1,
-          character_id: 1,
-          role: "assistant",
-          content: defaultFirst
-        }],
+        messages: [{ id: 1, character_id: 1, role: "assistant", content: defaultFirst }],
         lorebooks: []
       };
     }
 
     function normalizeCounters(s) {
-      s.nextCharId = Math.max(s.nextCharId || 1, ...s.characters.map(c => Number(c.id) + 1), 1);
-      s.nextMsgId = Math.max(s.nextMsgId || 1, ...s.messages.map(m => Number(m.id) + 1), 1);
-      s.nextLoreId = Math.max(s.nextLoreId || 1, ...s.lorebooks.map(l => Number(l.id) + 1), 1);
+      const maxId = (arr) => arr.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+      s.nextCharId = Math.max(Number(s.nextCharId) || 1, maxId(s.characters) + 1);
+      s.nextMsgId = Math.max(Number(s.nextMsgId) || 1, maxId(s.messages) + 1);
+      s.nextLoreId = Math.max(Number(s.nextLoreId) || 1, maxId(s.lorebooks) + 1);
       if (typeof s.temperature !== "number" || Number.isNaN(s.temperature)) s.temperature = 0.7;
     }
 
@@ -482,9 +448,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.characters) || parsed.characters.length === 0) {
-          return createDefaultState();
-        }
+        if (!Array.isArray(parsed.characters) || parsed.characters.length === 0) return createDefaultState();
         if (!Array.isArray(parsed.messages)) parsed.messages = [];
         if (!Array.isArray(parsed.lorebooks)) parsed.lorebooks = [];
         normalizeCounters(parsed);
@@ -498,7 +462,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
-        alert("브라우저 저장 공간이 부족합니다. JSON 내보내기로 백업한 뒤 오래된 대화를 정리해 주세요.");
+        alert("브라우저 저장소에 쓸 수 없거나 용량이 부족합니다. JSON 내보내기로 백업해 주세요.");
       }
     }
 
@@ -524,7 +488,6 @@
       setStatus(`미요약 ${unsummarizedCount}/${SUMMARY_THRESHOLD}`, false);
     }
 
-    // --- UI 갱신 ---
     function loadCharacters(selectId = null) {
       charSelect.innerHTML = "";
       state.characters.forEach(c => {
@@ -534,8 +497,7 @@
         charSelect.appendChild(opt);
       });
       currentCharId = (selectId && state.characters.some(c => c.id === selectId))
-        ? selectId
-        : state.characters[0].id;
+        ? selectId : state.characters[0].id;
       charSelect.value = currentCharId;
       tempSlider.value = state.temperature;
       tempVal.textContent = state.temperature;
@@ -570,13 +532,9 @@
       if (!name || !name.trim()) return;
       const id = state.nextCharId++;
       state.characters.push({
-        id,
-        name: name.trim(),
+        id, name: name.trim(),
         system_prompt: `너는 ${name.trim()}이야. 한국어로 자연스럽게 대화해.\n\n#MUST FOLLOW\n- 유저의 대사나 행동을 대신 서술하지 마.`,
-        first_message: "",
-        user_persona: "",
-        long_term_memory: "",
-        last_summarized_msg_id: 0
+        first_message: "", user_persona: "", long_term_memory: "", last_summarized_msg_id: 0
       });
       saveState();
       loadCharacters(id);
@@ -615,24 +573,17 @@
       c.long_term_memory = "";
       c.last_summarized_msg_id = 0;
       if ((c.first_message || "").trim()) {
-        state.messages.push({
-          id: state.nextMsgId++,
-          character_id: c.id,
-          role: "assistant",
-          content: c.first_message.trim()
-        });
+        state.messages.push({ id: state.nextMsgId++, character_id: c.id, role: "assistant", content: c.first_message.trim() });
       }
       saveState();
       loadCharacters(c.id);
     }
 
-    // --- 나레이션 / 대사 파싱 ---
     function parseBlocks(text) {
       const blocks = [];
       const regex = /(\*\*[\s\S]*?\*\*|\*[^*\n]+\*)/g;
       let lastIndex = 0;
       let match;
-
       while ((match = regex.exec(text)) !== null) {
         if (match.index > lastIndex) {
           const dlg = text.slice(lastIndex, match.index).trim();
@@ -643,7 +594,6 @@
         if (clean) blocks.push({ type: "narration", text: clean });
         lastIndex = regex.lastIndex;
       }
-
       if (lastIndex < text.length) {
         const rest = text.slice(lastIndex).trim();
         if (rest) {
@@ -665,7 +615,6 @@
       contentArea.innerHTML = "";
       const blocks = parseBlocks(text);
       const charName = getCurrentChar()?.name || "캐릭터";
-
       blocks.forEach(block => {
         if (block.type === "narration") {
           const nar = document.createElement("div");
@@ -675,14 +624,12 @@
         } else {
           const group = document.createElement("div");
           group.className = "bubble-group";
-
           if (role === "assistant") {
             const nameTag = document.createElement("div");
             nameTag.className = "char-name";
             nameTag.textContent = charName;
             group.appendChild(nameTag);
           }
-
           const bubble = document.createElement("div");
           bubble.className = "msg";
           bubble.textContent = block.text;
@@ -696,8 +643,7 @@
       const msgs = getCharMessages(currentCharId);
       messagesDiv.innerHTML = "";
       msgs.forEach((m, idx) => {
-        const isLastAssistant = (idx === msgs.length - 1 && m.role === "assistant");
-        appendMessageNode(m.id, m.role, m.content, isLastAssistant);
+        appendMessageNode(m.id, m.role, m.content, idx === msgs.length - 1 && m.role === "assistant");
       });
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
@@ -705,7 +651,6 @@
     function appendMessageNode(id, role, content, isLastAssistant = false) {
       const wrap = document.createElement("div");
       wrap.className = `msg-wrap ${role}`;
-
       const contentArea = document.createElement("div");
       contentArea.className = "msg-blocks";
       fillMessageContent(contentArea, role, content);
@@ -714,14 +659,12 @@
       if (id !== null) {
         const actions = document.createElement("div");
         actions.className = "msg-actions";
-
         if (isLastAssistant) {
           const rerollBtn = document.createElement("button");
           rerollBtn.textContent = "↻ 리롤";
           rerollBtn.onclick = () => sendMessage(true);
           actions.appendChild(rerollBtn);
         }
-
         const editBtn = document.createElement("button");
         editBtn.textContent = "수정";
         editBtn.onclick = () => startEdit(wrap, id, content);
@@ -736,10 +679,8 @@
           updateCounterStatus();
         };
         actions.appendChild(delBtn);
-
         wrap.appendChild(actions);
       }
-
       messagesDiv.appendChild(wrap);
       return contentArea;
     }
@@ -772,18 +713,15 @@
 
       btnRow.appendChild(saveBtn);
       btnRow.appendChild(cancelBtn);
-
       wrap.innerHTML = "";
       wrap.appendChild(ta);
       wrap.appendChild(btnRow);
       ta.focus();
     }
 
-    // --- 로어북 ---
     function updateLoreButton() {
       const list = getCharLorebooks(currentCharId);
-      const activeCount = list.filter(l => l.enabled).length;
-      document.getElementById("loreBtn").textContent = `로어북 관리 (${activeCount}/${list.length})`;
+      document.getElementById("loreBtn").textContent = `로어북 관리 (${list.filter(l => l.enabled).length}/${list.length})`;
     }
 
     function openLoreModal() {
@@ -816,14 +754,11 @@
         listEl.appendChild(empty);
         return;
       }
-
       items.forEach(lore => {
         const item = document.createElement("div");
         item.className = `lore-item${lore.enabled ? "" : " disabled"}`;
-
         const top = document.createElement("div");
         top.className = "lore-item-top";
-
         const kwWrap = document.createElement("div");
         kwWrap.className = "lore-kw-wrap";
 
@@ -888,7 +823,6 @@
         const content = document.createElement("div");
         content.className = "lore-content";
         content.textContent = lore.content;
-
         item.appendChild(top);
         item.appendChild(content);
         listEl.appendChild(item);
@@ -903,7 +837,6 @@
         alert("감지 키워드와 설정 내용을 모두 입력하세요.");
         return;
       }
-
       if (editingLoreId !== null) {
         const target = state.lorebooks.find(l => l.id === editingLoreId);
         if (target) {
@@ -913,47 +846,34 @@
         }
       } else {
         state.lorebooks.push({
-          id: state.nextLoreId++,
-          character_id: isGlobal ? null : currentCharId,
-          keywords,
-          content,
-          enabled: true
+          id: state.nextLoreId++, character_id: isGlobal ? null : currentCharId,
+          keywords, content, enabled: true
         });
       }
-
       saveState();
       resetLoreForm();
       updateLoreButton();
       renderLoreList();
     }
 
-    // --- 장기기억 백업 ---
     async function runMemoryBackup(charId, force = false) {
       const apiKey = getApiKey();
       if (!apiKey || backingUpChars.has(charId)) return { status: "skip" };
-
       const char = state.characters.find(c => c.id === charId);
       if (!char) return { status: "error", detail: "캐릭터를 찾을 수 없습니다." };
 
       const lastId = char.last_summarized_msg_id || 0;
       const unsummarized = getCharMessages(charId).filter(m => m.id > lastId);
-
-      if (!force && unsummarized.length < SUMMARY_THRESHOLD) {
-        return { status: "skip" };
-      }
+      if (!force && unsummarized.length < SUMMARY_THRESHOLD) return { status: "skip" };
 
       const keep = force ? 2 : KEEP_RECENT_MESSAGES;
-      if (unsummarized.length <= keep) {
-        return { status: "skip", detail: "백업할 새 대화가 충분하지 않습니다." };
-      }
+      if (unsummarized.length <= keep) return { status: "skip", detail: "백업할 새 대화가 충분하지 않습니다." };
 
       backingUpChars.add(charId);
       const targetMsgs = unsummarized.slice(0, unsummarized.length - keep);
       const newLastId = targetMsgs[targetMsgs.length - 1].id;
       const oldMemory = (char.long_term_memory || "").trim();
-      const dialogueText = targetMsgs
-        .map(m => `${m.role === "user" ? "유저" : char.name}: ${m.content}`)
-        .join("\n");
+      const dialogueText = targetMsgs.map(m => `${m.role === "user" ? "유저" : char.name}: ${m.content}`).join("\n");
 
       const summaryPrompt =
         "너는 롤플레잉 대화의 장기기억을 관리하는 서기야.\n" +
@@ -968,23 +888,14 @@
           try {
             const res = await fetch(OPENROUTER_URL, {
               method: "POST",
-              headers: {
-                "Authorization": `Bearer ${apiKey}`,
-                "Content-Type": "application/json",
-              },
+              headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
               body: JSON.stringify({
                 model: modelName,
-                messages: [
-                  { role: "system", content: summaryPrompt },
-                  { role: "user", content: userPayload }
-                ],
-                temperature: 0.3,
-                top_p: 0.9,
+                messages: [{ role: "system", content: summaryPrompt }, { role: "user", content: userPayload }],
+                temperature: 0.3, top_p: 0.9
               })
             });
-            if (res.status === 401 || res.status === 403) {
-              return { status: "error", detail: "API 키 인증에 실패했습니다." };
-            }
+            if (res.status === 401 || res.status === 403) return { status: "error", detail: "API 키 인증에 실패했습니다." };
             if (!res.ok) continue;
             const data = await res.json();
             const newMemory = data.choices?.[0]?.message?.content?.trim();
@@ -993,16 +904,13 @@
             char.long_term_memory = newMemory;
             char.last_summarized_msg_id = newLastId;
             saveState();
-
             if (currentCharId === charId) {
               const memEl = document.getElementById("longTermMemory");
               if (document.activeElement !== memEl) memEl.value = newMemory;
               setStatus(`장기기억 백업 완료 (${targetMsgs.length}개 · ${modelName.split("/")[1]})`, true);
             }
             return { status: "ok", memory: newMemory, summarized_count: targetMsgs.length };
-          } catch {
-            continue;
-          }
+          } catch { continue; }
         }
         return { status: "error", detail: "모든 무료 모델이 혼잡하여 백업에 실패했습니다." };
       } finally {
@@ -1011,13 +919,9 @@
     }
 
     async function manualBackup() {
-      if (!getApiKey()) {
-        alert("먼저 OpenRouter API 키를 입력하고 저장하세요.");
-        return;
-      }
+      if (!getApiKey()) { alert("먼저 OpenRouter API 키를 입력하고 저장하세요."); return; }
       const btn = document.getElementById("backupBtn");
-      btn.disabled = true;
-      btn.textContent = "백업 중...";
+      btn.disabled = true; btn.textContent = "백업 중...";
       try {
         const data = await runMemoryBackup(currentCharId, true);
         if (data.status === "ok") {
@@ -1027,12 +931,10 @@
           alert(data.detail || "백업할 대화가 부족합니다.");
         }
       } finally {
-        btn.disabled = false;
-        btn.textContent = "지금 백업";
+        btn.disabled = false; btn.textContent = "지금 백업";
       }
     }
 
-    // --- 채팅 전송 & 스트리밍 ---
     async function sendMessage(isReroll = false) {
       if (isStreaming) return;
       const apiKey = getApiKey();
@@ -1042,7 +944,6 @@
         document.getElementById("apiKeyInput").focus();
         return;
       }
-
       const text = userInput.value.trim();
       if (!isReroll && !text) return;
 
@@ -1061,12 +962,7 @@
           historyForRequest = allCharMsgs;
         }
       } else {
-        const userMsg = {
-          id: state.nextMsgId++,
-          character_id: charId,
-          role: "user",
-          content: text
-        };
+        const userMsg = { id: state.nextMsgId++, character_id: charId, role: "user", content: text };
         state.messages.push(userMsg);
         saveState();
         userInput.value = "";
@@ -1076,8 +972,6 @@
 
       const lastSumId = char.last_summarized_msg_id || 0;
       const recentRows = historyForRequest.filter(m => m.id > lastSumId);
-
-      // 로어북 매칭
       const scanText = recentRows.slice(-LOREBOOK_SCAN_COUNT).map(r => r.content).join("\n").toLowerCase();
       const matchedLore = [];
       const matchedKeywords = [];
@@ -1091,15 +985,9 @@
       });
 
       const systemParts = [(char.system_prompt || "").trim()];
-      if ((char.user_persona || "").trim()) {
-        systemParts.push(`[유저 프로필]\n${char.user_persona.trim()}`);
-      }
-      if (matchedLore.length > 0) {
-        systemParts.push(`[관련 세계관/설정 (로어북)]\n${matchedLore.map(x => `- ${x}`).join("\n")}`);
-      }
-      if ((char.long_term_memory || "").trim()) {
-        systemParts.push(`[장기기억 (이전 대화 요약)]\n${char.long_term_memory.trim()}`);
-      }
+      if ((char.user_persona || "").trim()) systemParts.push(`[유저 프로필]\n${char.user_persona.trim()}`);
+      if (matchedLore.length > 0) systemParts.push(`[관련 세계관/설정 (로어북)]\n${matchedLore.map(x => `- ${x}`).join("\n")}`);
+      if ((char.long_term_memory || "").trim()) systemParts.push(`[장기기억 (이전 대화 요약)]\n${char.long_term_memory.trim()}`);
       systemParts.push(
         "[언어 규칙] 반드시 자연스러운 한국어만 사용하세요. 영어 단어나 알 수 없는 외계어, 깨진 문자를 절대 섞지 마세요.\n" +
         "[출력 형식] 캐릭터의 행동, 표정, 상황 묘사(나레이션)는 반드시 *내용* 형식으로 감싸서 작성하고, 실제 대사는 * 없이 일반 텍스트로만 작성하세요."
@@ -1112,14 +1000,12 @@
 
       isStreaming = true;
       sendBtn.disabled = true;
-
       if (isReroll && rerollTargetMsg && messagesDiv.lastElementChild) {
         messagesDiv.removeChild(messagesDiv.lastElementChild);
       }
 
       const aiContentArea = appendMessageNode(null, "assistant", "");
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
       const uniqueKws = [...new Set(matchedKeywords)];
       const loreNotice = uniqueKws.length > 0 ? ` · 로어북: ${uniqueKws.join(", ")}` : "";
       let fullReply = "";
@@ -1132,27 +1018,16 @@
           fullReply = "";
           aiContentArea.innerHTML = "";
           setStatus(`응답 대기 중... (${modelName.split("/")[1]})`, false);
-
           try {
             const res = await fetch(OPENROUTER_URL, {
               method: "POST",
-              headers: {
-                "Authorization": `Bearer ${apiKey}`,
-                "Content-Type": "application/json",
-              },
+              headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
               body: JSON.stringify({
-                model: modelName,
-                messages: apiMessages,
-                temperature: parseFloat(tempSlider.value),
-                top_p: 0.9,
-                stream: true,
-              }),
+                model: modelName, messages: apiMessages,
+                temperature: parseFloat(tempSlider.value), top_p: 0.9, stream: true
+              })
             });
-
-            if (res.status === 401 || res.status === 403) {
-              authError = true;
-              break;
-            }
+            if (res.status === 401 || res.status === 403) { authError = true; break; }
             if (!res.ok || !res.body) continue;
 
             const reader = res.body.getReader();
@@ -1164,10 +1039,7 @@
               const trimmed = line.trim();
               if (!trimmed || trimmed.startsWith(":") || !trimmed.startsWith("data:")) return;
               const dataStr = trimmed.slice(5).trim();
-              if (dataStr === "[DONE]") {
-                streamDone = true;
-                return;
-              }
+              if (dataStr === "[DONE]") { streamDone = true; return; }
               let parsed;
               try { parsed = JSON.parse(dataStr); } catch { return; }
               if (parsed.error) throw new Error(parsed.error.message || "모델 오류");
@@ -1175,4 +1047,87 @@
               if (delta) {
                 fullReply += delta;
                 fillMessageContent(aiContentArea, "assistant", fullReply);
-                messagesDiv
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+              }
+            };
+
+            while (!streamDone) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop();
+              for (const line of lines) {
+                handleLine(line);
+                if (streamDone) break;
+              }
+            }
+            if (!streamDone && buffer.trim()) handleLine(buffer);
+
+            if (fullReply.trim()) { usedModel = modelName; succeeded = true; break; }
+          } catch { continue; }
+        }
+
+        if (succeeded) {
+          if (rerollTargetMsg) rerollTargetMsg.content = fullReply.trim();
+          else state.messages.push({ id: state.nextMsgId++, character_id: charId, role: "assistant", content: fullReply.trim() });
+          saveState();
+          setStatus(`${usedModel.split("/")[1]}${loreNotice}`, uniqueKws.length > 0);
+          runMemoryBackup(charId, false);
+        } else if (authError) {
+          alert("OpenRouter API 키가 올바르지 않거나 권한이 없습니다. 키를 다시 확인해 주세요.");
+          setStatus("API 키 오류", false);
+        } else {
+          alert("현재 사용 가능한 무료 모델이 모두 혼잡합니다. 잠시 후 다시 시도해 주세요.");
+          setStatus("모든 모델 혼잡", false);
+        }
+      } finally {
+        isStreaming = false;
+        sendBtn.disabled = false;
+        renderMessages();
+        if (!succeeded && !authError) updateCounterStatus();
+        userInput.focus();
+      }
+    }
+
+    function exportData() {
+      const payload = { version: 1, exported_at: new Date().toISOString(), data: state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `char-chat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importData(event) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const imported = parsed.data || parsed;
+        if (!Array.isArray(imported.characters) || imported.characters.length === 0) {
+          throw new Error("올바른 백업 파일이 아닙니다.");
+        }
+        if (!Array.isArray(imported.messages)) imported.messages = [];
+        if (!Array.isArray(imported.lorebooks)) imported.lorebooks = [];
+        if (!confirm("현재 브라우저의 모든 캐릭터·대화·로어북을 백업 파일로 덮어쓸까요?")) return;
+        normalizeCounters(imported);
+        state = imported;
+        saveState();
+        loadCharacters();
+        alert("데이터를 성공적으로 불러왔습니다.");
+      } catch (e) {
+        alert("불러오기 실패: " + (e.message || "파일 형식을 확인하세요."));
+      }
+    }
+
+    state = loadState();
+    syncApiKeyUI();
+    loadCharacters();
+  </script>
+</body>
+</html>
